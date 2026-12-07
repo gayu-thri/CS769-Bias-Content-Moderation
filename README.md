@@ -48,7 +48,9 @@ counterfactual loss.
 | [`data/processed/`](data/processed) | The pipeline's output: `train/val/test.csv`, `verification_300.csv`, `all_posts.csv` (see its [README](data/processed/README.md)) |
 | [`training/`](training) | `train_lm.py` + `Train_M2_M4.ipynb`: trains M2 and M4, compares M0/M2/M4, writes Hugging Face model cards (see its [README](training/README.md)) |
 | [`tagging/`](tagging) | `tag_posts.py` + `Tag_Posts.ipynb`: an 8B LLM tags the swaps and control synonyms of the 300 verification posts; rule checks; review sheet for two humans + Gemini; agreement report |
-| [`docs/`](docs) | Proposal and midterm slides |
+| [`docs/`](docs) | Proposal, midterm slides, and the **final report** ([PDF](docs/final_report/KQV_final_report.pdf)) and **poster** ([PDF](docs/final_poster/KQV_poster.pdf)) |
+| [`results/`](results) | All outputs of the final run (tables, figures, logs; no model weights) |
+| [`tests/`](tests) | Offline tests; run with `tests/run_tests.sh` (see its [README](tests/README.md)) |
 | `src/`, `poc.ipynb`, `DESIGN.md`, `tests/` | **Legacy**: the original 10-post proof of concept of the bias framework. The current framework (M0–M4, gender + disability, LLM scoring) lives in [`shreyasnat2804/bias-compare-poc`](https://github.com/shreyasnat2804/bias-compare-poc), branch `claude/testing-framework-llm-bert-njfxy2` |
 
 ## How to run (Google Colab)

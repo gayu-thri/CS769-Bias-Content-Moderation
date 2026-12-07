@@ -14,8 +14,8 @@ and writes a filled copy of main.tex and build_poster.js plus results_summary.md
 be checked and reworded before submitting. Wording follows the CIs: a difference is only called a difference when
 its 95% CI excludes zero (or the Holm-corrected p < 0.05).
 
-    python docs/final_report/fill_results.py --runs /content/runs --report docs/final_report/main.tex \
-        --poster docs/final_poster/build_poster.js --out-dir /content/runs/report
+    python docs/final_report/fill_results.py --runs /content/runs --report docs/final_report/template/main_template.tex \
+        --poster docs/final_report/template/build_poster_template.js --out-dir /content/runs/report
 """
 
 from __future__ import annotations

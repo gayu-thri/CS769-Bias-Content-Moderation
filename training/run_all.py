@@ -458,8 +458,8 @@ class Pipeline:
     def fill_report(self, download=True):
         out = self.runs / "report"
         self.run("fill_report", [sys.executable, "-u", str(REPO / "docs" / "final_report" / "fill_results.py"),
-                                 "--runs", str(self.runs), "--report", str(REPO / "docs" / "final_report" / "main.tex"),
-                                 "--poster", str(REPO / "docs" / "final_poster" / "build_poster.js"),
+                                 "--runs", str(self.runs), "--report", str(REPO / "docs" / "final_report" / "template" / "main_template.tex"),
+                                 "--poster", str(REPO / "docs" / "final_report" / "template" / "build_poster_template.js"),
                                  "--out-dir", str(out), *(["--suffix", self.cfg.suffix] if self.cfg.suffix else [])],
                  "report")
         self.save("report")

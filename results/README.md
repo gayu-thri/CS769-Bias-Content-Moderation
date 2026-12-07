@@ -14,4 +14,8 @@ per-model Hugging Face repos (`kqv-m2-qwen3-4b`, `kqv-m4-rules-…`, `kqv-m4-llm
   and agreement (Cohen's κ) files.
 - `delta/`: baseline-controlled Δ for M0–M4 (`preliminary` = model-review posts, `final` = human-verified posts).
 - `report/`: filled `main.tex`, `results_summary.md`, `build_poster.js`.
+- `figures/`: report/poster figures and the scripts that draw them (`make_figures.py`, `make_loss_curves.py`,
+  `make_framework_figures.py`: the bias framework's own per-axis plots of the final Δ run).
+- `llm_twins/twins_check.csv`: a 100-row sheet (50 twins, 50 no-twin decisions from `twins_test.csv`) for two annotators
+  to check the LLM twins; fill `r1_*`/`r2_*` with yes/no, then `python tagging/tag_posts.py twins-agree --sheet <filled>`.
 - `*/logs/`: console logs of each step.

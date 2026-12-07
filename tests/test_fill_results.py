@@ -75,8 +75,8 @@ def test_fill(tmp_path):
     tables = llm_twins_tables.build_all(tmp_path / "llm_twins")
     assert len(tables["transfer"]) == 8 and len(tables["controls"]) == 15
     tex, filled, remaining = fill_results.main([
-        "--runs", str(tmp_path), "--report", str(ROOT / "docs/final_report/main.tex"),
-        "--poster", str(ROOT / "docs/final_poster/build_poster.js"), "--out-dir", str(tmp_path / "report")])
+        "--runs", str(tmp_path), "--report", str(ROOT / "docs/final_report/template/main_template.tex"),
+        "--poster", str(ROOT / "docs/final_report/template/build_poster_template.js"), "--out-dir", str(tmp_path / "report")])
     for name in ("transfer table", "transfer takeaway", "coverage", "kappa", "delta table (final)", "delta takeaway",
                  "excess gap", "holdout", "controls takeaway", "ablation", "abstract", "conclusion", "poster", "logit gap"):
         assert name in filled, name
