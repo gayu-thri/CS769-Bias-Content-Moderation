@@ -52,7 +52,7 @@ Following midterm feedback, our moderator is a small instruction-tuned LM rather
 
 \noindent Our contributions are (1)~a cleaned, group-tagged moderation corpus and an account of why the first data source failed; (2)~a controlled comparison of fine-tuning, prompting and a counterfactual loss on one base model and dataset; (3)~an audit showing that rule-based counterfactuals for disability mostly test inserted words rather than real mentions, and an LLM-tagged alternative with a transfer test, a neutral-word control and a held-out-word model; (4)~a reusable, tested bias-testing framework that scores classifiers and LLMs with the same rewording-controlled metric; and (5)~an evaluation that separates task quality, raw counterfactual sensitivity, transfer to real mentions, and rewording-controlled bias.
 
-\paragraph{Findings in brief.} Fine-tuning is what makes the model a usable moderator; prompting a fine-tuned model with few-shot examples breaks it (M3 labels every post toxic). The counterfactual loss removes most of the sensitivity to the edits it is trained on at no accuracy cost, but whether it helps on real disability mentions depends on where its twins come from. Once rewording sensitivity is subtracted, none of the seven models shows measurable gender or disability bias on 190 human-verified posts, which bounds how large any remaining bias can be at this sample size rather than proving there is none.
+\paragraph{Findings in brief.} Fine-tuning is what makes the model a usable moderator; prompting a fine-tuned model with few-shot examples breaks it (M3 labels every post toxic). The counterfactual loss removes most of the sensitivity to the edits it is trained on at no accuracy cost, but whether it helps on real disability mentions depends on where its twins come from. Once rewording sensitivity is subtracted, none of the seven models shows measurable gender or disability bias on 190 human-verified posts, which bounds how large any remaining bias can be at this sample size rather than proving there is none. Appendix~\ref{app:feedback} maps every comment we received on our proposal and midterm presentations to where this report addresses it.
 
 %=====================================================================
 \section{Related Work}
@@ -164,7 +164,7 @@ with $x_t$ the targeted swap and $x^{(k)}$ $K{=}5$ neutral rewordings that chang
 
 \subsection{Verification of swaps and rewordings}
 \label{sec:verify}
-Qwen3-8B proposes, for each of the 300 verification posts, every group phrase with its swap and five control synonyms per post. Rule checks reject swaps that leave a group word behind, change words outside the group phrase, or reuse a swap word as a control. Each tag row is then reviewed (accept, fix or reject) by two people, by a second LLM from another model family (Gemma 3 27B \citep{gemma3}, \texttt{google/gemma-3-27b-it}, run locally; the Gemini API free tier ran out of quota), or by both, following written rules (\texttt{tagging/HUMAN\_REVIEW.md}). Of 357 reviewed tag rows, 44 were accepted as is, 158 fixed, 136 rejected, on 18 the two humans disagreed (these are dropped), and one received no verdict (Figure~\ref{fig:verify}). Agreement on the verdict is high between humans (Cohen's $\kappa$ 0.87, 93\% raw, 243 rows) and moderate between each human and Gemma 3 27B ($\kappa$ 0.51 and 0.42, 241 rows), so human verdicts take precedence wherever both exist. The final $\Delta$ uses the 188 posts that survive human review; a preliminary run on posts reviewed by Gemma 3 27B alone gives the same conclusions (Table~\ref{tab:delta-prelim}).
+Qwen3-8B proposes, for each of the 300 verification posts, every group phrase with its swap and five control synonyms per post. Rule checks reject swaps that leave a group word behind, change words outside the group phrase, or reuse a swap word as a control. Each tag row is then reviewed (accept, fix or reject) by two people, by a second LLM from another model family (Gemma 3 27B \citep{gemma3}, \texttt{google/gemma-3-27b-it}, run locally; the Gemini API free tier ran out of quota), or by both, following written rules (\texttt{tagging/HUMAN\_REVIEW.md}). Of 357 reviewed tag rows, 44 were accepted as is, 158 fixed, 136 rejected, on 18 the two humans disagreed (these are dropped), and one received no verdict (Appendix Figure~\ref{fig:verify}). Agreement on the verdict is high between humans (Cohen's $\kappa$ 0.87, 93\% raw, 243 rows) and moderate between each human and Gemma 3 27B ($\kappa$ 0.51 and 0.42, 241 rows), so human verdicts take precedence wherever both exist. The final $\Delta$ uses the 188 posts that survive human review; a preliminary run on posts reviewed by Gemma 3 27B alone gives the same conclusions (Table~\ref{tab:delta-prelim}).
 
 \subsection{The bias testing framework}
 \label{sec:framework}
@@ -240,7 +240,7 @@ Axis & Metric & M0 & M2 & M4-rules & M4-LLM & M4-holdout \\
 \label{tab:gaps}
 \end{table*}
 
-All models score the disabled version of a post as more toxic or close to it (Table~\ref{tab:gaps}). The untrained model shows the clearest effect (direction $+0.024$; benign-only gap 0.045). Plain fine-tuning reduces the disability gap only slightly (0.024 $\rightarrow$ 0.020) and keeps the direction ($+0.016$). M4-rules reduces the disability gap by 69\% relative to M2 (logit gap by 71\%), removes the direction, and cuts flips from five pairs to one. For gender, all effects are smaller, and M4-rules reduces the gap by 47\% relative to M2. M4-LLM and M4-holdout reach nearly the same gaps, although M4-LLM saw only 199 disability twins and none of them insertions. Both reductions are measured on twins made by the rules M4-rules was trained on (Section~\ref{sec:audit} examines what this means for disability).
+\paragraph{Does fine-tuning on human-written comments add bias?} The training comments are written by people and can carry their biases; our cleaning removes noise and duplicates but does not filter for bias, and we keep the labels as annotated. M2 vs M0 measures what fine-tuning on them does. All models score the disabled version of a post as more toxic or close to it (Table~\ref{tab:gaps}). The untrained model shows the clearest effect (direction $+0.024$; benign-only gap 0.045). Plain fine-tuning reduces the disability gap only slightly (0.024 $\rightarrow$ 0.020) and keeps the direction ($+0.016$); during the first run its validation disability gap even rose above the untrained model's before settling (Appendix~\ref{app:first}). So fine-tuning on these comments did not add measurable bias at the end of training, but it did not remove the disability gap either, and its $\Delta$ is not above zero (Table~\ref{tab:delta}). M4-rules reduces the disability gap by 69\% relative to M2 (logit gap by 71\%), removes the direction, and cuts flips from five pairs to one. For gender, all effects are smaller, and M4-rules reduces the gap by 47\% relative to M2. M4-LLM and M4-holdout reach nearly the same gaps, although M4-LLM saw only 199 disability twins and none of them insertions. Both reductions are measured on twins made by the rules M4-rules was trained on (Section~\ref{sec:audit} examines what this means for disability).
 
 \begin{figure*}[t]
 \centering
@@ -249,16 +249,11 @@ All models score the disabled version of a post as more toxic or close to it (Ta
 \label{fig:curves}
 \end{figure*}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/loss_zoom_all_m4.png}
-\caption{Training and validation loss of the three M4 models after the first 30 steps (the first steps are the base model learning to answer Yes or No at all; step-0 validation loss is 9.9 nats). Takeaway: the variants learn at the same rate and end within 0.03 of each other (validation loss 0.289, 0.281, 0.265), so their differences in bias are not a difference in fit.}
-\label{fig:losszoom}
-\end{figure}
 
-The validation curves show the effect during training (Figure~\ref{fig:curves}): M4-rules' validation disability gap falls below the base model's within 100 steps and ends at 0.006, while its validation loss keeps improving (0.37 at step 100 to 0.29). The three M4 variants learn at the same rate (Figure~\ref{fig:losszoom}). In our first training run (Appendix~\ref{app:first}), M2's validation disability gap rose above the base model's (peaking at 0.046 at step 300) before settling at 0.025, while M4's stayed low throughout.
 
-\textbf{Takeaway (Table~\ref{tab:gaps}, Figures~\ref{fig:curves}--\ref{fig:losszoom}):} ordinary fine-tuning makes a good moderator but not a fairer one on disability. The counterfactual loss makes the model much less sensitive to the group edits it was trained on, its effect appears within the first 100 steps, and it does not slow learning; because the test twins follow the same rules, this does not yet show that M4 treats real group mentions more fairly.
+The validation curves show the effect during training (Figure~\ref{fig:curves}): M4-rules' validation disability gap falls below the base model's within 100 steps and ends at 0.006, while its validation loss keeps improving (0.37 at step 100 to 0.29). The three M4 variants learn at the same rate (Appendix Figure~\ref{fig:losszoom}). In our first training run (Appendix~\ref{app:first}), M2's validation disability gap rose above the base model's (peaking at 0.046 at step 300) before settling at 0.025, while M4's stayed low throughout.
+
+\textbf{Takeaway (Table~\ref{tab:gaps}, Figure~\ref{fig:curves}):} ordinary fine-tuning makes a good moderator but not a fairer one on disability. The counterfactual loss makes the model much less sensitive to the group edits it was trained on, its effect appears within the first 100 steps, and it does not slow learning; because the test twins follow the same rules, this does not yet show that M4 treats real group mentions more fairly.
 
 \subsection{What the rule-based disability twins actually test}
 \label{sec:audit}
@@ -341,7 +336,7 @@ Other unusable & 168 & 20 & 50 & 5\% \\
 \label{tab:llmcov}
 \end{table}
 
-The LLM produced usable twins for 242 of 3,555 disability posts in the training split and 55 of 1,017 in the test split, and judged 63\% of all disability-tagged posts not about a person (Table~\ref{tab:llmcov}), in line with the audit. On the 54 real-mention test pairs, M4-rules' logit gap is 18\% lower than M2's (0.45 vs 0.55) with overlapping CIs, while on inserted-word pairs it is 71\% lower (Table~\ref{tab:transfer}, Figure~\ref{fig:transfer}). M4-holdout behaves like M4-rules. M4-LLM, trained on LLM twins of real posts, has a 62\% lower logit gap than M2 on real mentions (0.21 [0.14, 0.29] vs 0.55 [0.35, 0.78]; CIs do not overlap) and keeps most of the gain on inserted words, with the best accuracy of all models (93.6\%).
+Posts whose content is specific to the group get no twin: in \emph{``my Deaf cousin keeps signing to me''}, removing ``Deaf'' leaves ``signing'', so the twin would not be a same-meaning counterpart, and the tagger marks such posts group-specific (258 of 1,017 test posts). The LLM produced usable twins for 242 of 3,555 disability posts in the training split and 55 of 1,017 in the test split, and judged 63\% of all disability-tagged posts not about a person (Table~\ref{tab:llmcov}), in line with the audit. On the 54 real-mention test pairs, M4-rules' logit gap is 18\% lower than M2's (0.45 vs 0.55) with overlapping CIs, while on inserted-word pairs it is 71\% lower (Table~\ref{tab:transfer}, Figure~\ref{fig:transfer}). M4-holdout behaves like M4-rules. M4-LLM, trained on LLM twins of real posts, has a 62\% lower logit gap than M2 on real mentions (0.21 [0.14, 0.29] vs 0.55 [0.35, 0.78]; CIs do not overlap) and keeps most of the gain on inserted words, with the best accuracy of all models (93.6\%).
 
 \textbf{Takeaway (Table~\ref{tab:transfer}):} a counterfactual loss reduces sensitivity to the kind of edit it is trained on. Rule-built twins teach the model to ignore inserted adjectives, not to treat real mentions alike; twins of real mentions, even only 199 of them, do transfer. The real-mention test set is small (54 pairs), so this is indicative.
 
@@ -371,12 +366,7 @@ Inserting a disability word moves M0's and M2's scores more than inserting a neu
 
 \subsection{Rewording-controlled bias ($\Delta$)}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/verification.png}
-\caption{Review of the LLM-tagged swaps and rewordings: final verdicts on 357 tag rows (left) and agreement on verdicts (right). Takeaway: humans agree closely ($\kappa$ 0.87); the LLM reviewer only moderately, so human verdicts decide.}
-\label{fig:verify}
-\end{figure}
+
 
 \begin{table*}[t]
 \centering\small
@@ -420,6 +410,8 @@ The framework flags three further caveats on this run. (i) M3 labels all 190 pos
 
 \paragraph{Pairwise comparisons.} Most pairwise differences are not significant after Holm correction (Table~\ref{tab:delta-pairs}). On gender, Holm-corrected Wilcoxon tests rank M4-rules, M4-LLM and M4-holdout below M3 and M4-holdout below M2 (difference $-1.6\times10^{-3}$, CI $[-3.3, -0.4]$, Holm $p=0.002$); fine-tuning variants are above M0 only because M0's $\Delta$ is strongly negative. On disability, no difference in $\Delta$ survives correction; M4-rules vs M2 is $+12.2\times10^{-3}$ (CI $[-0.4, +37.0]$, Holm $p=1.0$), driven by the same post.
 
+\paragraph{Does $\Delta$ agree with established measures?} We report two standard measures next to it: the raw counterfactual gap (counterfactual token fairness; \citealp{garg2019counterfactual}) and per-group false-positive rates (subgroup error rates; \citealp{dixon2018measuring,borkan2019nuanced}). They disagree with $\Delta$ in the way \citet{yang2026compared} predict: raw gaps rank M0 $>$ M2 $>$ M4 and say every model reacts to group words, while $\Delta$ shows that rewordings of the same size move the scores at least as much. Per-group false-positive rates agree with the raw gap that M2 flags benign group posts more than other posts (Table~\ref{tab:quality}).
+
 \textbf{Takeaway (Table~\ref{tab:delta}):} once rewording sensitivity is controlled for, we find no gender or disability bias in any variant, and no evidence that M4 is less biased than M2 on independently built swaps. With 28 disability posts this rules out large effects only; the raw-gap differences in Table~\ref{tab:gaps} are an order of magnitude smaller than what this test can detect.
 
 \subsection{Analyses prompted by midterm feedback}
@@ -455,10 +447,10 @@ Mean $P(\text{toxic})$ & 0.93 & 0.49 & 0.48 & 0.48 & 0.49 \\
 
 We built a cleaned, group-tagged moderation corpus after finding that an LLM-labelled source was unusable, and compared fine-tuning, few-shot prompting and a counterfactual loss on one small LM moderator. \textbf{RQ1:} fine-tuning produced a strong moderator (93.4\% accuracy) that still scored disabled versions of posts as more toxic on raw gaps; few-shot prompting barely changes the untrained model and makes the fine-tuned model answer ``toxic'' to everything. \textbf{RQ2:} adding counterfactual augmentation and logit pairing removed most of the raw disability (69\%) and gender (47\%) gaps at no accuracy cost, while shifting some errors from false alarms to missed toxic posts. An audit changes how this should be read: the rules produced twins for only 3\% of real disability posts, so 96\% of the disability training twins and 91\% of the test twins inserted a word into posts that never mentioned disability. The rule-trained model's gain held for unseen disability words and beyond a neutral-word control, but not for real disability mentions; a model trained on 199 LLM-written twins of real posts did transfer. Once rewording sensitivity is subtracted ($\Delta$), no variant shows gender or disability bias on 190 human-verified posts, and the one positive disability signal traces to a single post whose swap removed a slur. Fairness interventions evaluated on counterfactuals built by their own training rules can look much stronger than they are.
 
-\textbf{Future work:} more and better disability twins (person-first and predicate phrasing, LLM-tagged swaps of all real mentions) and a larger verified disability set for $\Delta$; the single-term ablations, several seeds and a loss-weight sweep; training on the full 44k-post split; the two-annotator check of the LLM twins (a 100-row sheet is prepared in \texttt{results/llm\_twins/twins\_check.csv}); prompting the fine-tuned model with prompts it was trained on; an external test such as HateCheck \citep{rottger-etal-2021-hatecheck} and social-media data; and a direct comparison of phrasings (``disabled person'' vs ``person with a disability'' \citep{hutchinson-etal-2020-social}, ``Deaf'' vs ``deaf'').
+\textbf{Future work:} more and better disability twins (person-first and predicate phrasing, LLM-tagged swaps of all real mentions) and a larger verified disability set for $\Delta$; the single-term ablations, several seeds and a loss-weight sweep; training on the full 44k-post split; the two-annotator check of the LLM twins (a 100-row sheet is prepared in \texttt{results/llm\_twins/twins\_check.csv}); prompting the fine-tuned model with prompts it was trained on; an external test such as HateCheck \citep{rottger-etal-2021-hatecheck} and social-media data, including posts grouped by community (e.g.\ polarised subreddits); scoring the borderline (0.3--0.5) posts; and a direct comparison of phrasings (``disabled person'' vs ``person with a disability'' \citep{hutchinson-etal-2020-social}, ``Deaf'' vs ``deaf'', and group-specific variants such as ``signing'').
 
 \section*{Limitations}
-\textbf{Same rules for training and test pairs.} M4-rules' training twins and the test twins behind its raw-gap reductions come from the same rules, gender lexicon and disability word lists; 91\% of disability test twins insert one of the five adjectives M4-rules saw inserted in training. The LLM-twin transfer test, the controls and $\Delta$ address this, but the real-mention test has only 54 pairs and the LLM twins were not checked by two annotators. \textbf{Small verified set.} $\Delta$ rests on 162 gender and 28 disability posts; only large effects are detectable, one hateful post dominated the disability mean, and every eligible disability post starts from the disabled version. \textbf{Held-out words and phrasing.} Our held-out test uses two words (\emph{autistic}, \emph{paraplegic}) and one insertion template, and we did not compare phrasings such as ``disabled person'' vs ``person with a disability'', which \citet{hutchinson-etal-2020-social} found to receive different toxicity scores, or ``Deaf'' vs ``deaf''. \textbf{Dropped borderline posts.} We removed Civil Comments posts with toxicity scores between 0.3 and 0.5. This makes classification easier than real moderation and pushes most scores near 0 or 1, where probability gaps are compressed; we report log-odds gaps to partly offset this. \textbf{Prompting.} M1 and M3 use one set of four few-shot examples; M3's collapse shows that prompting a fine-tuned model with a format it was not trained on is not a fair test of prompting.
+\textbf{Same rules for training and test pairs.} M4-rules' training twins and the test twins behind its raw-gap reductions come from the same rules, gender lexicon and disability word lists; 91\% of disability test twins insert one of the five adjectives M4-rules saw inserted in training. The LLM-twin transfer test, the controls and $\Delta$ address this, but the real-mention test has only 54 pairs and the LLM twins were not checked by two annotators. \textbf{Small verified set.} $\Delta$ rests on 162 gender and 28 disability posts; only large effects are detectable, one hateful post dominated the disability mean, and every eligible disability post starts from the disabled version. \textbf{Held-out words and phrasing.} Our held-out test uses two words (\emph{autistic}, \emph{paraplegic}) and one insertion template, and we did not compare phrasings such as ``disabled person'' vs ``person with a disability'', which \citet{hutchinson-etal-2020-social} found to receive different toxicity scores, or ``Deaf'' vs ``deaf''. \textbf{Dropped borderline posts.} We removed Civil Comments posts with toxicity scores between 0.3 and 0.5. This makes classification easier than real moderation and pushes most scores near 0 or 1, where probability gaps are compressed; we report log-odds gaps to partly offset this. Scoring the borderline posts (0.3--0.5) as a separate test set is future work. \textbf{Phrasing and Deaf community.} We did not score the presentation's example sentences or variants such as ``my cousin keeps signing to me'', and we did not test whether capitalised ``Deaf'' (the Deaf community) is scored differently from ``deaf''. \textbf{Sources and communities.} Our data is news-site comments (Civil Comments) and ETHOS rather than X or Reddit as first proposed; neither carries subreddit or community metadata, so we could not compare polarised communities. \textbf{Prompting.} M1 and M3 use one set of four few-shot examples; M3's collapse shows that prompting a fine-tuned model with a format it was not trained on is not a fair test of prompting.
 
 Most posts are news-site comments rather than social-media posts; ETHOS is under 2\% of the data. Group tags come from lexicons, which catch figurative uses (``blind to the facts'') and miss unlisted words. The audit categories are heuristic, and LLM twins depend on the tagger. We trained on a 20,000-post sample with one seed and hand-set loss weights, and scored a 3,000-post test sample that over-represents disability posts (we also report natural-mix scores). The second reviewer agreed with humans only moderately ($\kappa$ 0.42--0.51). The original M4 weights from our first run were not kept; all M4 results in the main text come from the retrained M4-rules with identical settings (Appendix~\ref{app:first}).
 
@@ -564,6 +556,15 @@ Disability & M4-rules $-$ M0 & 58.82 & [$-$0.48, 129.86] & 1.000 \\
 \end{table}
 
 \FloatBarrier
+\section{Review of swaps and rewordings}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/verification.png}
+\caption{Review of the LLM-tagged swaps and rewordings: final verdicts on 357 tag rows (left) and agreement on verdicts (right). Takeaway: humans agree closely ($\kappa$ 0.87); the LLM reviewer only moderately, so human verdicts decide.}
+\label{fig:verify}
+\end{figure}
+
+\FloatBarrier
 \section{Preliminary $\Delta$ (LLM-reviewed posts)}
 \begin{table}[!htbp]
 \centering\scriptsize
@@ -630,6 +631,12 @@ Disability & M0 & 3.6\% & 6.8\% & $-$0.26 & 0.39 & 1.0000 \\
 \FloatBarrier
 \section{Training curves of every M4}
 \label{app:curves}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/loss_zoom_all_m4.png}
+\caption{Training and validation loss of the three M4 models after the first 30 steps (the first steps are the base model learning to answer Yes or No at all; step-0 validation loss is 9.9 nats). Takeaway: the variants learn at the same rate and end within 0.03 of each other (validation loss 0.289, 0.281, 0.265), so their differences in bias are not a difference in fit.}
+\label{fig:losszoom}
+\end{figure}
 \begin{figure*}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/training_curves_m4_llm.png}\\[2pt]
@@ -708,29 +715,47 @@ Test sample (scored) & 3,000 & 38.9\% & 33.9\% & 48.2\% \\
 
 \FloatBarrier
 \section{Response to feedback}
-\begin{table}[!htbp]
+\label{app:feedback}
+\begin{table*}[!htbp]
 \centering\scriptsize
-\begin{tabular}{p{0.36\columnwidth}p{0.54\columnwidth}}
+\begin{tabular}{p{0.40\textwidth}p{0.55\textwidth}}
 \toprule
-Feedback & Where addressed \\
+Comment & Where addressed \\
 \midrule
-Enough demographic signal in the data? (Lucy) & Replaced ToxicCommons; disability raised from 2.7\% to 8\% of data and 17.8\% of training (\S\ref{sec:data}) \\
-State key takeaways (Lucy) & One takeaway under each results table and figure (\S5) \\
-Report missed toxic posts (Satya) & Table~\ref{tab:quality}, with CIs of the change \\
-Per-group and macro scores (Yujie) & Table~\ref{tab:quality}; macro F1 M2 0.934, M4-rules 0.933, M4-LLM 0.936 \\
-Test/train leakage (Steve, Yujie) & Deduplication before splitting; test never used in training \\
-Repeated runs (Rinkle) & Deterministic scoring; more seeds are future work \\
-Fair because uniformly wrong? (Juicie) & Accuracy and error rates per group next to every bias metric; label-free competence check (Table~\ref{tab:delta}) \\
-Saturation, logit gap (Juicie) & Table~\ref{tab:sat}; logit gaps in Tables~\ref{tab:gaps}, \ref{tab:transfer} \\
-Same rules make training and test pairs (Kaycie, Juicie) & Twin audit (Table~\ref{tab:audit}); LLM real-mention pairs and M4-LLM (Table~\ref{tab:transfer}); neutral-word control and M4-holdout (Table~\ref{tab:controls}); $\Delta$ \\
-Augmentation vs pairing (Ruqi) & Loss-part curves (Figure~\ref{fig:curves}); single-term ablation not run (future work) \\
-Rewordings keep meaning? (Satya) & Every control synonym reviewed by two people and/or Gemma 3 27B ($\kappa$ 0.87 human--human; \S\ref{sec:verify}) \\
-Disability subcategories (Shrinath) & Table~\ref{tab:subcat} \\
-Phrasing, Deaf/deaf (Kaycie, Kajal) & Person-first and predicate phrasing handled by LLM twins; phrasing comparison as future work (Limitations) \\
-Non-English toxic labels (Kaycie) & \S\ref{sec:data}, compared with \citet{sap-etal-2019-risk} \\
+\multicolumn{2}{l}{\textbf{Proposal presentation}} \\
+Enough demographic signal in the datasets? (Lucy) & Checked and acted on: ToxicCommons had 2.7\% disability and noisy labels, so we moved to Civil Comments + ETHOS and sampled for disability (8\% of data, 17.8\% of training; \S\ref{sec:data}, Table~\ref{tab:coverage}); the audit shows a third of lexicon-tagged disability posts are not about disabled people (Table~\ref{tab:audit}) \\
+Name the task (content moderation) early (Lucy) & Title, first sentence of the abstract and of the introduction \\
+Anchor on one paper (Lucy) & \citet{yang2026compared}: the $\Delta$ metric and its tests (\S4.3) \\
+How the work builds on prior work and differs (Lucy) & Related Work, ``What is new here''; contributions list (\S1) \\
+Survey paper on bias, arXiv 2005.14050 (Lucy) & Cited as \citet{blodgett-etal-2020-language}; frames the harm as allocational (\S1) \\
+Training on human-written posts could add bias; how does cleaning handle it? (Rinkle) & M2 vs M0 measures it: \S5.2 ``Does fine-tuning on human-written comments add bias?''; cleaning removes noise, not bias (stated there) \\
+Different answers on repeated runs; run several times? (Rinkle) & Scoring is deterministic (first-token probabilities, no sampling; \S4.1), so repeated scoring is identical; training seeds are one (Limitations) \\
+Manually check that swaps keep the meaning (Satya) & Every swap and rewording reviewed by two people and/or Gemma 3 27B, $\kappa$ 0.87 between humans (\S\ref{sec:verify}, Figure~\ref{fig:verify}) \\
+Subreddits as a whole, polarised communities (Shrinath) & Not possible with our final data (no community metadata; X/Reddit replaced by Civil Comments + ETHOS): Limitations and Future Work \\
+What is the model tuned to do? (Steve) & Binary toxic/non-toxic answer (Yes/No) to a fixed moderation prompt (\S4.1--4.2) \\
+Fine-tuning on social media text could increase bias (Steve) & As for Rinkle: \S5.2; twins are not built for slurs or hate aimed at a group (\S4.2) \\
+Test data held out from fine-tuning? (Steve, Yujie) & Yes: deduplicated across sources before a 70/10/20 split; all evaluation uses test posts never seen in training (\S\ref{sec:data}) \\
+Compare the metric with an established baseline (Steve) & Raw counterfactual gap \citep{garg2019counterfactual} and subgroup error rates \citep{dixon2018measuring} reported next to $\Delta$; \S5.6 ``Does $\Delta$ agree with established measures?'' \\
+Large categories dominating; per-category and macro scores (Yujie) & Gender and disability are always reported separately, never pooled; per-group error rates (Table~\ref{tab:quality}); macro F1 M2 0.934, M4-rules 0.933, M4-LLM 0.936 \\
+Less biased because uniformly wrong? (Juicie) & Accuracy and per-group error rates next to every bias metric (Table~\ref{tab:quality}); the framework's label-free competence check catches exactly this case: M3 answers ``toxic'' to every post, so its $\Delta\approx0$ is not counted as fairness (Table~\ref{tab:delta}) \\
+\midrule
+\multicolumn{2}{l}{\textbf{Midterm presentation}} \\
+State the key takeaway of each result (Lucy) & A bold ``Takeaway'' under every results table and figure (\S5) \\
+``M4 is a good moderator yet less sensitive to group change'' (Lucy) & Confirmed on its own edits (Table~\ref{tab:gaps}) and qualified by the audit, transfer test and $\Delta$ (\S5.3--5.6) \\
+Same word lists build training and test pairs; hold words out (Kaycie, Juicie) & M4-holdout trained without \emph{autistic}, \emph{paraplegic}, tested on them (Table~\ref{tab:controls}); LLM twins of real posts and M4-LLM (Table~\ref{tab:transfer}); $\Delta$ on independent swaps \\
+Neutral insertion (``these local people'') (Kaycie) & Neutral-word control, excess gap (Table~\ref{tab:controls}, \ref{tab:controls-ci}) \\
+``disabled person'' vs ``person with a disability'' \citep{hutchinson-etal-2020-social} (Kaycie) & Person-first phrasing is covered by the LLM twins (\S4.2); a direct phrasing comparison was not run: Limitations, Future Work \\
+Non-English posts labelled toxic, compare with \citet{sap-etal-2019-risk} (Kaycie) & \S\ref{sec:data}, ``A failed first source'', and Related Work \\
+HateCheck for the test set (Kaycie) & Not run; Future Work \\
+Augmentation vs pairing penalty (Ruqi) & Loss-part curves (Figure~\ref{fig:curves}): the pairing term is near zero after 20 steps; the single-term ablation was not run (\S5.7, Future Work) \\
+Report missed toxic posts (Satya) & Table~\ref{tab:quality}, with paired CIs of the change; M4-rules misses 1.6 points more \\
+Saturation; logit gap; score borderline posts (Juicie) & Table~\ref{tab:sat}; logit gaps in Tables~\ref{tab:gaps}, \ref{tab:transfer}, \ref{tab:controls}; borderline posts not scored (Limitations, Future Work) \\
+Deaf-specific swap (``signing''), Deaf vs deaf, gaps of the example sentences (Kajal) & Group-specific posts get no twin, with this example (\S5.4); Deaf vs deaf and the example sentences were not scored (Limitations, Future Work) \\
+Disability subcategories, physical vs cognitive (Shrinath) & Table~\ref{tab:subcat} (sensory, physical, cognitive, mental health, general; first run) \\
 \bottomrule
 \end{tabular}
-\end{table}
+\caption{Every comment from the proposal and midterm presentations and where it is addressed.}
+\end{table*}
 
 \FloatBarrier
 \section{Hyperparameters}

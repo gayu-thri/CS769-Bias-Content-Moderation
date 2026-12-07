@@ -161,7 +161,7 @@ y = header(x, y, "How we measure");
 y += paras([
   [B("Quality: "), P("accuracy, AUROC, benign posts flagged, missed toxic, per group (3,000 test posts).")],
   [B("Raw gap: "), P("mean |ΔP(toxic)| and log-odds gap between a post and its twin (300 gender, 210 disability rule pairs; 54 LLM pairs of real mentions).")],
-  [B("Controls: "), P("insert a neutral word (“local”) at the same place; held-out disability words.")],
+  [B("Controls: "), P("insert a neutral word (“local”) at the same place; held-out disability words (train on deaf, blind; test on autistic, paraplegic).")],
   [B("Δ (headline): "), P("on the human-verified posts; one-sided t-test, Wilcoxon + Holm across model pairs.")],
   [B("Testing framework "), P("(biascompare, ours): one probability per answer for classifiers and LLMs alike, identical perturbed texts for every model, competence check, 345 offline tests.")],
 ], { x, y, w: CW });
@@ -235,7 +235,7 @@ y += takeaway(x, y, [
   { text: "Testing a fairness fix on twins built by its own rules overstates it.", options: { bold: true } },
 ], 3.65) + 0.2;
 T([{ text: "Limitations: ", options: { bold: true, color: INK } },
-  { text: "28 verified disability posts; 54 real-mention pairs; one seed, 20k sample; borderline posts dropped; news comments; no single-term ablation.", options: { breakLine: true } },
+  { text: "28 verified disability posts; 54 real-mention pairs; one seed, 20k sample; borderline posts dropped; news comments, no community metadata. Future: single-term ablation, HateCheck, phrasing (“person with a disability”, Deaf/deaf).", options: { breakLine: true } },
   { text: "Code & results: ", options: { bold: true, color: INK } }, { text: "github.com/gayu-thri/CS769-Bias-Content-Moderation (training-dharu-v2) · github.com/shreyasnat2804/bias-compare-poc", options: { breakLine: true } },
   { text: "Models: ", options: { bold: true, color: INK } }, { text: "huggingface.co/DhariniVenki2002/kqv-{m2, m4-rules, m4-llm, m4-holdout}-qwen3-4b" }],
   { x, y, w: CW, h: 2.0, fontSize: 18, color: MUTED });
