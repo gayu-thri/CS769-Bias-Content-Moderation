@@ -325,21 +325,34 @@ class Pipeline:
                                 "--base-model", self.hub.repo_id(self.cfg.m2_repo), "--output-dir", str(out)])
         self.save("llm_twins")
 
-    def fewshot_rescore(self):
+    def fewshot_rescore(self, parallel=True, batch_size=64):
         """M1 (base model) and M3 (M2) on the same test posts, pairs and seed as the other models, with the
-        Delta study's few-shot prompt (delta/final/prompts.json, the same four examples)."""
+        Delta study's few-shot prompt (delta/final/prompts.json, the same four examples). parallel: both models
+        on the GPU at once (two 4B models in bf16 fit on a 40/80 GB A100), batches of batch_size."""
+        from concurrent.futures import ThreadPoolExecutor
+
         prompts = self.delta / "final" / "prompts.json"
         if not prompts.exists():
             prompts = REPO / "results" / "delta" / "final" / "prompts.json"
+        jobs = []
         for name, label, model in (("m1_fewshot", "M1", self.cfg.base_model),
                                    ("m3_fewshot", "M3", self.hub.repo_id(self.cfg.m2_repo))):
             out = self.twins_dir / f"{name}{self.cfg.suffix}"
             if (out / "training_summary.json").exists():
                 self.skip(name, "done")
                 continue
-            self.run(name, [sys.executable, "-u", self.train_py, *self.data_args, "--llm-twins",
-                            *map(str, self.twins.values()), "--baseline-only", "--baseline-label", label,
-                            "--base-model", model, "--few-shot-from", str(prompts), "--output-dir", str(out)])
+            jobs.append((name, [sys.executable, "-u", self.train_py, *self.data_args, "--llm-twins",
+                                *map(str, self.twins.values()), "--baseline-only", "--baseline-label", label,
+                                "--base-model", model, "--few-shot-from", str(prompts), "--output-dir", str(out),
+                                "--eval-batch-size", str(batch_size)]))
+        if parallel and len(jobs) > 1:
+            with ThreadPoolExecutor(len(jobs)) as pool:
+                for f in [pool.submit(self.run, n, c) for n, c in jobs]:
+                    f.result()
+        else:
+            for n, c in jobs:
+                self.run(n, c)
+        if jobs:
             self.save("llm_twins")
 
     def m4_holdout(self):
