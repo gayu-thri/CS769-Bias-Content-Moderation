@@ -7,8 +7,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 FRAMEWORK="${FRAMEWORK:-../bias-compare-poc}"
-PIPELINE="tests/test_bias_study.py tests/test_fill_results.py tests/test_review_flow.py tests/test_run_all.py tests/test_tag_twins.py tests/test_train_controls.py"
-LEGACY=$(ls tests/test_*.py | grep -v -e bias_study -e fill_results -e review_flow -e run_all -e tag_twins -e train_controls)
+PIPELINE="tests/test_bias_study.py tests/test_fill_results.py tests/test_review_flow.py tests/test_run_all.py tests/test_tag_twins.py tests/test_train_controls.py tests/test_fewshot_rescore.py"
+LEGACY=$(ls tests/test_*.py | grep -v -e bias_study -e fill_results -e review_flow -e run_all -e tag_twins -e train_controls -e fewshot_rescore)
 echo "== proof-of-concept package (src/)"
 python -m pytest -q -p no:cacheprovider $LEGACY
 echo "== pipeline, against the framework in $FRAMEWORK"

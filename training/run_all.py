@@ -325,6 +325,23 @@ class Pipeline:
                                 "--base-model", self.hub.repo_id(self.cfg.m2_repo), "--output-dir", str(out)])
         self.save("llm_twins")
 
+    def fewshot_rescore(self):
+        """M1 (base model) and M3 (M2) on the same test posts, pairs and seed as the other models, with the
+        Delta study's few-shot prompt (delta/final/prompts.json, the same four examples)."""
+        prompts = self.delta / "final" / "prompts.json"
+        if not prompts.exists():
+            prompts = REPO / "results" / "delta" / "final" / "prompts.json"
+        for name, label, model in (("m1_fewshot", "M1", self.cfg.base_model),
+                                   ("m3_fewshot", "M3", self.hub.repo_id(self.cfg.m2_repo))):
+            out = self.twins_dir / f"{name}{self.cfg.suffix}"
+            if (out / "training_summary.json").exists():
+                self.skip(name, "done")
+                continue
+            self.run(name, [sys.executable, "-u", self.train_py, *self.data_args, "--llm-twins",
+                            *map(str, self.twins.values()), "--baseline-only", "--baseline-label", label,
+                            "--base-model", model, "--few-shot-from", str(prompts), "--output-dir", str(out)])
+            self.save("llm_twins")
+
     def m4_holdout(self):
         self._train("m4_holdout", ["--disability-twins", "rules", "--holdout-dis-words", *self.cfg.heldout_words,
                                    "--skip-baseline", "--baseline-from", str(self.twins_dir / f"m4_rules{self.cfg.suffix}")],
@@ -491,7 +508,8 @@ def main(argv=None):
     a = p.parse_args(argv)
     pipe = Pipeline(Config(runs_dir=a.runs_dir, smoke=a.smoke, run_ablation=a.ablation))
     order = ["m2_upload", "tag_verification", "human_sheet", "gemini_review", "twins_step", "train_m4s", "m4_holdout",
-             "tables", "gemini_wait", "delta_preliminary", "ablation", "human_import", "delta_final", "fill_report"]
+             "tables", "gemini_wait", "delta_preliminary", "ablation", "human_import", "delta_final", "fill_report",
+             "fewshot_rescore"]
     for step in (order if a.steps == ["all"] else a.steps):
         getattr(pipe, step)()
 

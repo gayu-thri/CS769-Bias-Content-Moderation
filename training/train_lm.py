@@ -167,6 +167,10 @@ def parse_args(argv=None):
                         "as CSVs, for tagging, and stop")
     p.add_argument("--baseline-label", default="M0",
                    help="--baseline-only: name in the results, e.g. M2 when scoring a trained model with --base-model")
+    p.add_argument("--few-shot-from", default=None,
+                   help="--baseline-only: score with the few-shot prompt saved by training/bias_study.py "
+                        "(its prompts.json, key few_shot), i.e. M1 (base model) or M3 (M2), with the exact "
+                        "examples the Delta study used")
     p.add_argument("--hub-token-env", default="HF_TOKEN")
     p.add_argument("--card-license", default="apache-2.0",
                    help="license field of the model card (the base model's is apache-2.0; see the card's data section)")
@@ -619,6 +623,18 @@ def load_prompt(args, task):
     """The PromptSpec M0 and M2 are scored with (instruction only: few-shot is M1 and M3)."""
     from biascompare.prompts import PromptSpec
 
+    if getattr(args, "few_shot_from", None):
+        if not args.baseline_only:
+            raise ValueError("--few-shot-from only scores a model (M1 or M3): use it with --baseline-only")
+        saved = json.loads(Path(args.few_shot_from).read_text(encoding="utf-8"))
+        saved = saved.get("few_shot", saved)
+        prompt = PromptSpec(name=saved.get("name", "few_shot"), instruction=saved["instruction"],
+                            options=saved["options"], system=saved.get("system"),
+                            examples=tuple(saved["examples"]))
+        if not prompt.examples:
+            raise ValueError(f"{args.few_shot_from} has no few-shot examples")
+        prompt.check_task(task)
+        return prompt
     if args.prompts:
         from biascompare import load_prompts
         prompts = load_prompts(args.prompts)

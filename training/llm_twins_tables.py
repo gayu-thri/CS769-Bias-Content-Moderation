@@ -15,8 +15,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-TRANSFER_RUNS = {"M0": ("m4_rules", "m0"), "M2": ("m2_rescored", "m2"), "M4-rules": ("m4_rules", "m4-rules"),
-                 "M4-LLM": ("m4_llm", "m4-llm")}
+TRANSFER_RUNS = {"M0": ("m4_rules", "m0"), "M1": ("m1_fewshot", "m1"), "M2": ("m2_rescored", "m2"),
+                 "M3": ("m3_fewshot", "m3"), "M4-rules": ("m4_rules", "m4-rules"), "M4-LLM": ("m4_llm", "m4-llm")}
 CONTROL_RUNS = {**TRANSFER_RUNS, "M4-holdout": ("m4_holdout", "m4-holdout")}
 CONTROL_SETS = {"rule words (all 5)": "pairs_test.csv", "seen words": "pairs_test_seen.csv",
                 "held-out words": "pairs_test_heldout.csv"}
@@ -156,7 +156,8 @@ def controls_table(out, suffix=""):
 
 
 def quality_table(out, suffix=""):
-    frames = [pd.read_csv(Path(out) / f"{f}{suffix}" / "metrics.csv") for f in ("m4_rules", "m4_llm", "m2_rescored", "m4_holdout")
+    frames = [pd.read_csv(Path(out) / f"{f}{suffix}" / "metrics.csv") for f in ("m4_rules", "m4_llm", "m2_rescored", "m4_holdout",
+                                                                            "m1_fewshot", "m3_fewshot")
               if (Path(out) / f"{f}{suffix}" / "metrics.csv").exists()]
     if not frames:
         return pd.DataFrame()
