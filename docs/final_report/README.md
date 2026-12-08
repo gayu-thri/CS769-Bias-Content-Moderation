@@ -4,7 +4,7 @@ Final versions, with the results of the full run on 2026-12-07 (`results/`).
 
 | File | What it is |
 |-|-|
-| `KQV_final_report.pdf` | The report, compiled (ACL style, 8 pages + limitations, references and appendix) |
+| `KQV_final_report.pdf` | The report, compiled (ACL style: 8 pages of main text, then limitations, ethics, code, contributions, references and appendix). Passes aclpubcheck (`aclpubcheck --paper_type long`) |
 | `main.tex`, `custom.bib`, `figures/` | Its source, for Overleaf |
 | `../final_poster/KQV_poster.pdf`, `KQV_poster.pptx` | The poster (48 × 36 in), PDF and editable PowerPoint |
 | `../final_poster/build_poster.js` | Script that builds the poster |
