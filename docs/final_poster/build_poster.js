@@ -154,7 +154,7 @@ y += table([
 ], { x, y, w: CW, colW: [3.4, 3.4, CW - 6.8] }) + 0.25;
 y += paras([
   [B("Rule twins: "), P("a 30-pair lexicon swaps every gendered word (him/he/his → her/she/her); regex removes a disability adjective before a person noun, or inserts one (deaf, blind, autistic, disabled, paraplegic). 7,581 of 20,000 posts get a twin (6,027 gender, 1,554 disability).")],
-  [B("LLM twins: "), P("Qwen3-8B rewrites real mentions in any phrasing (“a person with autism” → “a person”) and rejects slurs and figurative uses; 199 usable in training.")],
+  [B("LLM twins: "), P("Qwen3-8B rewrites real mentions in any phrasing (“a person with autism” → “a person”) and rejects slurs and figurative uses; 242 usable, 199 used in training.")],
   [B("No twin "), P("for slurs or hate aimed at the group: there a different score is correct.")],
 ], { x, y, w: CW }) + 0.25;
 y = header(x, y, "How we measure");
