@@ -2,7 +2,7 @@
 % start a project from "ACL Conference" (acl.sty, acl_natbib.bst), then replace main.tex
 % with this file and upload custom.bib and figures/. KQV_final_report.pdf in this folder is this file, compiled.
 % Every number comes from results/ (the full Run_Everything run on 2026-12-07); see Appendix "Reproduction".
-% The only \todo left marks what only the team can supply (Overleaf link, contributions, AI use per member).
+% The only \todo left marks what only the team can supply (Overleaf link).
 
 \documentclass[11pt]{article}
 \usepackage{acl}            % final (camera-ready) mode: no [review] option
@@ -395,7 +395,7 @@ Code, data and all run outputs (no model weights): \url{https://github.com/gayu-
 
 \textbf{Dharini Venkatesan} built the data pipeline, covering loading, cleaning, gender and disability tagging, the data splits and the 300-post verification set. In the first build she found almost no toxic posts, too many pronoun tags and a training set that was about 98\% clean. She fixed these by switching to the balanced ToxicCommons release, adding an English filter and a length limit, and rebalancing only the training and validation splits. She also worked out the labelling rules from score tiers, tried looser thresholds and targeted sampling for gender and disability, and added a filter funnel to track each step. She helped with the literature review and the research gaps, and made and presented the data slides. After the midterm she ran the final experiments on an A100. She trained three versions of the counterfactual model (M4): one on rule-based word-swap twins (M4-rules), one on twins rewritten by an LLM (M4-LLM), and one with two disability words held out of training to test unseen words (M4-holdout), along with their control runs. She also generated the LLM twins and ran the $\Delta$ study on all seven models with the bias testing framework. She set up the second review of the verification set with Gemma 3 27B, added the human review results, and uploaded the trained models to Hugging Face. She also fixed the project's tests, found that the positive disability $\Delta$ came from a single post, and contributed to the final report and poster.
 
-\paragraph{AI use.} Claude (Anthropic) was used for code, analysis and drafting text and figures; every number was produced by our scripts from the run outputs in \texttt{results/}. Qwen3-8B tagged swaps, rewordings and twins, and Gemma 3 27B served as the second reviewer in tagging; both are part of the method and are described above. \todo{each member: add other assistants you used, e.g.\ ChatGPT or Gemini for writing or fact checks}
+\paragraph{AI use.} \textbf{Shreyas Natarajan:} Claude Code for the proof of concept and the bias testing framework, Claude for formatting for Overleaf. \textbf{Gayathri Ethiraj:} ChatGPT and Claude for factual checks, paraphrasing and formatting for Overleaf; Claude Code for the training and analysis code and for drafting the report, slides and poster. \textbf{Dharini Venkatesan:} Gemini for factual checks, paraphrasing and formatting for Overleaf; Claude Code for running the final experiments and editing the report and poster. Every number was produced by our scripts from the run outputs in \texttt{results/}. Qwen3-8B (tagging swaps, rewordings and twins) and Gemma 3 27B (second reviewer) are part of the method and are described above.
 
 \bibliography{custom}
 
