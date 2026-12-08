@@ -63,7 +63,7 @@ const img = (x, y, file, ratio, alt, w = CW) => {
 const caption = (x, y, text, h = 0.75) => { T(text, { x, y, w: CW, h, fontSize: 21, color: MUTED }); return h; };
 const takeaway = (x, y, runs, h) => {
   s.addShape(pres.shapes.RECTANGLE, { x, y, w: CW, h, fill: { color: PINK }, line: { color: PINK } });
-  T(runs, { x: x + 0.2, y: y + 0.15, w: CW - 0.4, h: h - 0.3, fontSize: 22, color: INK });
+  T(runs, { x: x + 0.2, y: y + 0.15, w: CW - 0.4, h: h - 0.3, fontSize: 24, color: INK });
   return h;
 };
 
@@ -164,7 +164,23 @@ y += paras([
   [B("Controls: "), P("insert a neutral word (“local”) at the same place; held-out disability words (train on deaf, blind; test on autistic, paraplegic).")],
   [B("Δ (headline): "), P("on the human-verified posts; one-sided t-test, Wilcoxon + Holm across model pairs.")],
   [B("Testing framework "), P("(biascompare, ours): one probability per answer for classifiers and LLMs alike, identical perturbed texts for every model, competence check, 345 offline tests.")],
-], { x, y, w: CW });
+], { x, y, w: CW }) + 0.3;
+{
+  const fb = [
+    ["Train and test twins from the same word lists", "held-out words (M4-holdout) and LLM twins of real posts (M4-LLM)"],
+    ["Neutral insertion (“these local people”)", "neutral-word control"],
+    ["Missed toxic posts, macro scores", "per-group miss rates with CIs; macro F1 0.92–0.94 for every fine-tuned model"],
+    ["Score saturation", "log-odds gaps next to every probability gap"],
+    ["Augmentation vs pairing", "loss-part curves: the pairing term is ≈ 0 within 20 steps"],
+  ];
+  const runs = [{ text: "Acting on midterm feedback", options: { bold: true, color: RED, fontSize: 24, breakLine: true } }];
+  fb.forEach(([q, a], i) => runs.push(
+    { text: q + "  →  ", options: { bold: true, color: INK } },
+    { text: a, options: { breakLine: i < fb.length - 1 } }));
+  s.addShape(pres.shapes.RECTANGLE, { x, y, w: CW, h: 3.75, fill: { color: TINT }, line: { color: TINT } });
+  T(runs, { x: x + 0.2, y: y + 0.15, w: CW - 0.4, h: 3.45, fontSize: 21, color: BODY, paraSpaceAfter: 6 });
+  y += 3.75;
+}
 console.log("col2 end", y.toFixed(2));
 
 // ---------------------------------------------------------------- column 3: quality, raw gap, audit
@@ -199,10 +215,11 @@ y = header(x, y, "Audit: the disability twins were synthetic");
  ["96%", "of disability twins insert a word (“these deaf people”)"]].forEach(([big, desc], i) => {
   const bx = x + i * (CW / 3);
   T(big, { x: bx, y, w: CW / 3 - 0.2, h: 0.85, fontSize: 52, bold: true, color: RED });
-  T(desc, { x: bx, y: y + 0.9, w: CW / 3 - 0.3, h: 1.3, fontSize: 19, color: BODY });
+  T(desc, { x: bx, y: y + 0.9, w: CW / 3 - 0.3, h: 1.5, fontSize: 21, color: BODY });
 });
-y += 2.2;
+y += 2.45;
 y += paras([
+  [B("What lexicon-tagged “disability” posts really are: "), P("20% slurs, 12% figurative (“turn a blind eye”), 42% real mentions the rules cannot edit (“autism”, “he is deaf”, “people with disabilities”). Only 69 of 1,554 training twins came from real disability posts.")],
   [B("So the 69% was measured on the edit M4-rules trained on. "), P("Does it transfer to real mentions? →")],
 ], { x, y, w: CW });
 console.log("col3 end", y.toFixed(2));
@@ -215,7 +232,7 @@ y += table([
   [tl("Inserted words (210)"), td("0.59"), td("0.31"), td("0.09"), td("0.12"), td("0.12")],
   [tl("Real mentions (54)"), td("0.63"), td("0.55"), td("0.45"), hi("0.21"), td("0.45")],
 ], { x, y, w: CW, colW: [3.5, 1.4, 1.4, 1.7, 1.6, CW - 9.6] }) + 0.15;
-y += img(x, y, "transfer.png", 1400 / 720, "Disability gap on rule pairs vs LLM pairs per model", CW * 0.78);
+y += img(x, y, "transfer.png", 1400 / 720, "Disability gap on rule pairs vs LLM pairs per model", CW * 0.92);
 y += 0.05;
 y += paras([
   [B("Rule twins teach the model to ignore inserted adjectives, not to treat real mentions alike "), P("(M4-rules 0.45 vs M2 0.55, CIs overlap). "), B("199 LLM twins of real posts do transfer: "), P("M4-LLM 0.21 [0.14, 0.29].")],
@@ -233,13 +250,13 @@ y += takeaway(x, y, [
   { text: "RQ1: ", options: { bold: true } }, { text: "fine-tuning makes the moderator; few-shot prompts barely help M0 and break M2.", options: { breakLine: true } },
   { text: "RQ2: ", options: { bold: true } }, { text: "the counterfactual loss removes sensitivity to the edits it is trained on at no accuracy cost; it reaches real mentions only if its twins are real mentions.", options: { breakLine: true } },
   { text: "Testing a fairness fix on twins built by its own rules overstates it.", options: { bold: true } },
-], 3.65) + 0.2;
+], 3.9) + 0.25;
 T([{ text: "Limitations: ", options: { bold: true, color: INK } },
   { text: "28 verified disability posts; 54 real-mention pairs; one seed, 20k sample; borderline posts dropped; news comments, no community metadata. Future: single-term ablation, HateCheck, phrasing (“person with a disability”, Deaf/deaf).", options: { breakLine: true } },
   { text: "Code & results: ", options: { bold: true, color: INK } }, { text: "github.com/gayu-thri/CS769-Bias-Content-Moderation (training-dharu-v2) · github.com/shreyasnat2804/bias-compare-poc", options: { breakLine: true } },
   { text: "Models: ", options: { bold: true, color: INK } }, { text: "huggingface.co/DhariniVenki2002/kqv-{m2, m4-rules, m4-llm, m4-holdout}-qwen3-4b" }],
-  { x, y, w: CW, h: 2.0, fontSize: 18, color: MUTED });
-y += 2.0;
+  { x, y, w: CW, h: 2.4, fontSize: 20, color: MUTED });
+y += 2.4;
 console.log("col4 end", y.toFixed(2));
 
 pres.writeFile({ fileName: process.env.OUT }).then((f) => console.log("wrote", f));
