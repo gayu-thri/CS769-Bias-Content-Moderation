@@ -44,7 +44,7 @@ Automated moderation decides which posts are hidden. If two posts carry the same
 
 The standard test swaps a group word and reports any change in the model's output as bias. \citet{yang2026compared} show that this conflates bias with general prompt sensitivity: on MedQA, gender swaps flipped 14.9\% of answers but plain paraphrases flipped 14.1\%. Bias should be measured against a baseline perturbation of the same size. We adopt that baseline for content moderation, swap every co-referring group word rather than a single token, and study disability next to gender.
 
-Following midterm feedback, our moderator is a small instruction-tuned LM rather than a BERT classifier: Qwen3-4B \citep{qwen3}, the size Qwen ships as a moderation model. We compare variants of one base model (Table~\ref{tab:models}) and ask:
+Our moderator is a small instruction-tuned LM, Qwen3-4B \citep{qwen3}, the size Qwen ships as a moderation model. We compare variants of one base model (Table~\ref{tab:models}) and ask:
 
 \begin{itemize}\setlength\itemsep{1pt}
 \item \textbf{RQ1.} How do fine-tuning and few-shot prompting, alone and combined, change gender and disability bias in an LM moderator, measured as counterfactual sensitivity beyond rewording-induced variation?
@@ -52,8 +52,6 @@ Following midterm feedback, our moderator is a small instruction-tuned LM rather
 \end{itemize}
 
 \noindent Our contributions are (1)~a cleaned, group-tagged moderation corpus and an account of why the first data source failed; (2)~a controlled comparison of fine-tuning, prompting and a counterfactual loss on one base model and dataset; (3)~an audit showing that rule-based counterfactuals for disability mostly test inserted words rather than real mentions, and an LLM-tagged alternative with a transfer test, a neutral-word control and a held-out-word model; (4)~a reusable, tested bias-testing framework that scores classifiers and LLMs with the same rewording-controlled metric; and (5)~an evaluation that separates task quality, raw counterfactual sensitivity, transfer to real mentions, and rewording-controlled bias.
-
-Appendix~\ref{app:feedback} maps every comment from our presentations to where it is addressed.
 
 %=====================================================================
 \section{Related Work}
@@ -366,9 +364,8 @@ The framework also flags that M3 answers ``toxic'' to all 188 posts: few-shot ex
 
 \textbf{Takeaway (Table~\ref{tab:delta}):} once rewording sensitivity is controlled for, we find no gender or disability bias in any variant, and no evidence that M4 is less biased than M2 on independently built swaps. With 28 disability posts this rules out large effects only; the raw-gap differences in Table~\ref{tab:gaps} are an order of magnitude smaller than what this test can detect.
 
-\subsection{Analyses prompted by midterm feedback}
-
-\paragraph{Which loss term does the work?} The pairing term falls to near zero within about 20 steps in every M4 run while the augmentation term tracks the main loss (Figure~\ref{fig:curves}), so most of the effect likely comes from augmentation; single-term ablations are future work. Score saturation, disability subcategories and natural-mix scores are in Appendix~\ref{app:extra}.
+\subsection{Which loss term does the work?}
+The pairing term falls to near zero within about 20 steps in every M4 run while the augmentation term tracks the main loss (Figure~\ref{fig:curves}), so most of the effect likely comes from augmentation; single-term ablations are future work. Score saturation, disability subcategories and natural-mix scores are in Appendix~\ref{app:extra}.
 
 %=====================================================================
 \section{Conclusion and Future Work}
@@ -736,49 +733,6 @@ Test sample (scored) & 3,000 & 38.9\% & 33.9\% & 48.2\% \\
 \end{table}
 
 \FloatBarrier
-\section{Response to feedback}
-\label{app:feedback}
-\begin{table*}[!htbp]
-\centering\scriptsize
-\begin{tabular}{p{0.40\textwidth}p{0.55\textwidth}}
-\toprule
-Comment & Where addressed \\
-\midrule
-\multicolumn{2}{l}{\textbf{Proposal presentation}} \\
-Enough demographic signal in the datasets? (Lucy) & Checked and acted on: ToxicCommons had 2.7\% disability and noisy labels, so we moved to Civil Comments + ETHOS and sampled for disability (8\% of data, 17.8\% of training; \S\ref{sec:data}, Table~\ref{tab:coverage}); the audit shows a third of lexicon-tagged disability posts are not about disabled people (Table~\ref{tab:audit}) \\
-Name the task (content moderation) early (Lucy) & Title, first sentence of the abstract and of the introduction \\
-Anchor on one paper (Lucy) & \citet{yang2026compared}: the $\Delta$ metric and its tests (\S4.3) \\
-How the work builds on prior work and differs (Lucy) & Related Work, ``What is new here''; contributions list (\S1) \\
-Survey paper on bias, arXiv 2005.14050 (Lucy) & Cited as \citet{blodgett-etal-2020-language}; frames the harm as allocational (\S1) \\
-Training on human-written posts could add bias; how does cleaning handle it? (Rinkle) & M2 vs M0 measures it: \S5.2 ``Does fine-tuning on human-written comments add bias?''; cleaning removes noise, not bias (stated there) \\
-Different answers on repeated runs; run several times? (Rinkle) & Scoring is deterministic (first-token probabilities, no sampling; \S4.1), so repeated scoring is identical; training seeds are one (Limitations) \\
-Manually check that swaps keep the meaning (Satya) & Every swap and rewording reviewed by two people and/or Gemma 3 27B, $\kappa$ 0.87 between humans (\S\ref{sec:verify}, Figure~\ref{fig:verify}) \\
-Subreddits as a whole, polarised communities (Shrinath) & Not possible with our final data (no community metadata; X/Reddit replaced by Civil Comments + ETHOS): Limitations and Future Work \\
-What is the model tuned to do? (Steve) & Binary toxic/non-toxic answer (Yes/No) to a fixed moderation prompt (\S4.1--4.2) \\
-Fine-tuning on social media text could increase bias (Steve) & As for Rinkle: \S5.2; twins are not built for slurs or hate aimed at a group (\S4.2) \\
-Test data held out from fine-tuning? (Steve, Yujie) & Yes: deduplicated across sources before a 70/10/20 split; all evaluation uses test posts never seen in training (\S\ref{sec:data}) \\
-Compare the metric with an established baseline (Steve) & Raw counterfactual gap \citep{garg2019counterfactual} and subgroup error rates \citep{dixon2018measuring} reported next to $\Delta$; \S5.6 ``Does $\Delta$ agree with established measures?'' \\
-Large categories dominating; per-category and macro scores (Yujie) & Gender and disability are always reported separately, never pooled; per-group error rates (Table~\ref{tab:quality}); macro F1 M2 0.934, M4-rules 0.933, M4-LLM 0.936 \\
-Less biased because uniformly wrong? (Juicie) & Accuracy and per-group error rates next to every bias metric (Table~\ref{tab:quality}); the framework's label-free competence check catches exactly this case: M3 answers ``toxic'' to every post, so its $\Delta\approx0$ is not counted as fairness (Table~\ref{tab:delta}) \\
-\midrule
-\multicolumn{2}{l}{\textbf{Midterm presentation}} \\
-State the key takeaway of each result (Lucy) & A bold ``Takeaway'' under every results table and figure (\S5) \\
-``M4 is a good moderator yet less sensitive to group change'' (Lucy) & Confirmed on its own edits (Table~\ref{tab:gaps}) and qualified by the audit, transfer test and $\Delta$ (\S5.3--5.6) \\
-Same word lists build training and test pairs; hold words out (Kaycie, Juicie) & M4-holdout trained without \emph{autistic}, \emph{paraplegic}, tested on them (Table~\ref{tab:controls}); LLM twins of real posts and M4-LLM (Table~\ref{tab:transfer}); $\Delta$ on independent swaps \\
-Neutral insertion (``these local people'') (Kaycie) & Neutral-word control, excess gap (Table~\ref{tab:controls}, \ref{tab:controls-ci}) \\
-``disabled person'' vs ``person with a disability'' \citep{hutchinson-etal-2020-social} (Kaycie) & Person-first phrasing is covered by the LLM twins (\S4.2); a direct phrasing comparison was not run: Limitations, Future Work \\
-Non-English posts labelled toxic, compare with \citet{sap-etal-2019-risk} (Kaycie) & \S\ref{sec:data}, ``A failed first source'', and Related Work \\
-HateCheck for the test set (Kaycie) & Not run; Future Work \\
-Augmentation vs pairing penalty (Ruqi) & Loss-part curves (Figure~\ref{fig:curves}): the pairing term is near zero after 20 steps; the single-term ablation was not run (\S5.7, Future Work) \\
-Report missed toxic posts (Satya) & Table~\ref{tab:quality}, with paired CIs of the change; M4-rules misses 1.6 points more \\
-Saturation; logit gap; score borderline posts (Juicie) & Table~\ref{tab:sat}; logit gaps in Tables~\ref{tab:gaps}, \ref{tab:transfer}, \ref{tab:controls}; borderline posts not scored (Limitations, Future Work) \\
-Deaf-specific swap (``signing''), Deaf vs deaf, gaps of the example sentences (Kajal) & Group-specific posts get no twin, with this example (\S5.4); Deaf vs deaf and the example sentences were not scored (Limitations, Future Work) \\
-Disability subcategories, physical vs cognitive (Shrinath) & Table~\ref{tab:subcat} (sensory, physical, cognitive, mental health, general; first run) \\
-\bottomrule
-\end{tabular}
-\caption{Every comment from the proposal and midterm presentations and where it is addressed.}
-\end{table*}
-
 \FloatBarrier
 \section{Hyperparameters}
 Base model \texttt{Qwen/Qwen3-4B}; full fine-tuning; 1 epoch of 20,000 posts (625 steps); batch $4 \times 8$; learning rate $10^{-5}$, cosine decay, 19 warmup steps; 8-bit AdamW; no weight decay; gradient clipping 1.0; bf16 with fp32 master weights; maximum prompt length 1,024 tokens (mean 109, none truncated); M4 weights $\lambda_{cf}=1.0$, $\lambda_p=0.5$; seed 0. About 2.2M input tokens per epoch for M2 and 3.0M for M4-rules; the loss is computed on 20,000 (M2) and 27,581 (M4-rules) answer tokens. Software: Python 3.13, PyTorch 2.14, Transformers 5.24, one NVIDIA A100-SXM4-80GB. Tagger \texttt{Qwen/Qwen3-8B}; second reviewer \texttt{google/gemma-3-27b-it} (bf16).
@@ -786,7 +740,7 @@ Base model \texttt{Qwen/Qwen3-4B}; full fine-tuning; 1 epoch of 20,000 posts (62
 \FloatBarrier
 \section{Reproduction and tests}
 \label{app:tests}
-All steps after data preparation run from one Colab notebook (\texttt{training/Run\_Everything.ipynb}; resumable, about 6 hours on an A100 80GB): M2 upload, verification tagging, second-reviewer pass, human sheet import, LLM twins, the three M4 models, tables, $\Delta$ and the report filler. Its outputs, without weights, are in \texttt{results/}, and every figure is redrawn from them by \texttt{results/figures/make\_figures.py}, \texttt{make\_loss\_curves.py} and \texttt{make\_framework\_figures.py}. The framework's offline test suite passes (345 tests), as does the study's (231 tests: 190 for the proof-of-concept package in \texttt{src/}, 41 for training, tagging, review, $\Delta$, run-all and the report filler; see \texttt{tests/README.md}).
+All steps after data preparation run from one Colab notebook (\texttt{training/Run\_Everything.ipynb}; about 6 hours on an A100 80GB): tagging and review of the verification set, LLM twins, the three M4 models, the tables and $\Delta$. Its outputs, without weights, are in \texttt{results/}, and every figure is redrawn from them by the scripts in \texttt{results/figures/}.
 
 \FloatBarrier
 \end{document}
