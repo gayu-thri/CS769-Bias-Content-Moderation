@@ -325,11 +325,20 @@ class Pipeline:
                                 "--base-model", self.hub.repo_id(self.cfg.m2_repo), "--output-dir", str(out)])
         self.save("llm_twins")
 
-    def fewshot_rescore(self, parallel=True, batch_size=64):
+    def fewshot_rescore(self, parallel=None, batch_size=None):
         """M1 (base model) and M3 (M2) on the same test posts, pairs and seed as the other models, with the
         Delta study's few-shot prompt (delta/final/prompts.json, the same four examples). parallel: both models
         on the GPU at once (two 4B models in bf16 fit on a 40/80 GB A100), batches of batch_size."""
         from concurrent.futures import ThreadPoolExecutor
+
+        gb = _gpu_gb()
+        # The framework turns the full [batch, tokens, vocab] logits into float32: with the few-shot prompt
+        # (~400 tokens) that is ~0.25 GB per post, so batches stay small; batch size does not change the scores.
+        if batch_size is None:
+            batch_size = 32 if gb >= 70 else 16 if gb >= 35 else 8
+        if parallel is None:
+            parallel = gb >= 70   # two models at once only on an 80 GB A100
+        print(f"GPU {gb:.0f} GB: batches of {batch_size}, {'M1 and M3 together' if parallel else 'M1 then M3'}")
 
         prompts = self.delta / "final" / "prompts.json"
         if not prompts.exists():
@@ -497,6 +506,14 @@ class Pipeline:
             for f in ("main.tex", "build_poster.js", "results_summary.md"):
                 _colab_download(out / f)
         return out
+
+
+def _gpu_gb():
+    try:
+        import torch
+        return torch.cuda.get_device_properties(0).total_memory / 2**30 if torch.cuda.is_available() else 0.0
+    except Exception:
+        return 0.0
 
 
 def _digest(path):
