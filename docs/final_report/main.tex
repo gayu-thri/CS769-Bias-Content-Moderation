@@ -28,10 +28,12 @@
   University of Wisconsin--Madison \\
   \texttt{\{natarajan9, gethiraj, dvenkatesan2\}@wisc.edu}}
 
+\urldef{\overleaflink}\url{https://www.overleaf.com/project/6b1798cff36ae4de0632172c/share#6566869d460569db08a8199af80705d033522606522c0a78}
+
 \begin{document}
 \maketitle
 
-\begingroup\renewcommand\thefootnote{}\footnotetext{Overleaf (edit access): \todo{paste the Overleaf edit link inside \texttt{\textbackslash url\{\}}}. Code, data and run outputs: \url{https://github.com/gayu-thri/CS769-Bias-Content-Moderation}; models on the Hugging Face Hub (links at the end of the paper).}\endgroup
+\begingroup\renewcommand\thefootnote{}\footnotetext{Overleaf (edit access): \overleaflink. Code, data and run outputs: \url{https://github.com/gayu-thri/CS769-Bias-Content-Moderation}; models on the Hugging Face Hub (links at the end of the paper).}\endgroup
 
 \begin{abstract}
 Content moderators often score a harmless post as more toxic simply because it mentions a group such as women or disabled people. Models also react to neutral rewordings, so a score change after a group swap is evidence of bias only if it exceeds that baseline. We audit gender and disability bias in a small LM moderator (Qwen3-4B) and test how fine-tuning, few-shot prompting and a counterfactual training loss change it, on a 63,195-post corpus built from Civil Comments and ETHOS. Fine-tuning raises test accuracy from 54.6\% to 93.4\%; the counterfactual loss keeps accuracy (93.1--93.6\%) but shifts errors from false alarms to missed toxic posts. With rule-built twins it cuts the raw disability gap by 69\% and the gender gap by 47\% relative to plain fine-tuning, and the reduction reaches held-out words and survives a neutral-word control. An audit shows the limit of this result: the rules could build twins for only 3\% of real disability posts, so 96\% of the disability twins insert a word into posts that never mentioned disability. On LLM-built twins of real mentions, the rule-trained model is not clearly better than plain fine-tuning (logit gap 0.45 vs 0.55), while a model trained on such twins is (0.21). With a rewording baseline ($\Delta$; \citealp{yang2026compared}), no model shows gender or disability bias on 188 human-verified posts.
