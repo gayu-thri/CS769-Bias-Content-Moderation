@@ -67,7 +67,7 @@ const KW = (W - 2 * M) / 4;
   const kx = M + i * KW;
   if (i > 0) s.addShape(pres.shapes.LINE, { x: kx, y: KY + 0.35, w: 0, h: KH - 0.7, line: { color: RULE, width: 1.5 } });
   T(big, { x: kx + 0.4, y: KY + 0.25, w: KW - 0.8, h: 1.05, fontSize: 56, bold: true, color: RED, align: "center", valign: "middle" });
-  T(desc, { x: kx + 0.5, y: KY + 1.35, w: KW - 1.0, h: 1.1, fontSize: 25, color: BODY, align: "center" });
+  T(desc, { x: kx + 0.4, y: KY + 1.35, w: KW - 0.8, h: 1.1, fontSize: 27, color: BODY, align: "center" });
 });
 const TOP = KY + KH + 0.6;
 
@@ -95,17 +95,18 @@ T([
   B("RQ1  "), BR(P("How do fine-tuning and few-shot prompting change gender and disability bias in an LM moderator?")),
   B("RQ2  "), P("Does a counterfactual training loss reduce that bias further, and what does it cost in quality?"),
 ], { x, y, w: CW, h: 3.0, paraSpaceAfter: 14 });
-y += 3.4;
+y += 3.0;
 
 y = header(x, y, 3, "Setup");
 T([
-  B("Data: "), P("63,195 posts from Civil Comments + ETHOS (clear labels only, deduplicated, 70/10/20 split). Test: 49.5% toxic, 35.7% mention gender, 8.0% disability."),
-], { x, y, w: CW, h: 2.05 });
-y += 2.2;
+  B("Data: "), BR(P("63,195 posts from Civil Comments + ETHOS (toxic > 0.5, clean < 0.3, deduplicated before a 70/10/20 split: 44,234 / 6,321 / 12,640). 49.5% toxic, 35.7% mention gender, 8.0% disability.")),
+  B("Dropped source: "), P("ToxicCommons. 68% of its toxic labels sat on posts its own scorer rated clean, and 12.6% of posts were not English."),
+], { x, y, w: CW, h: 2.75, paraSpaceAfter: 12 });
+y += 2.95;
 T([
-  B("Bias test set: "), P("188 posts whose swaps and rewordings were checked by two people (agreement κ = 0.87)."),
-], { x, y, w: CW, h: 1.5 });
-y += 1.65;
+  B("Bias test set: "), P("Qwen3-8B proposed a swap and 5 rewordings for 300 test posts; two people checked them (κ = 0.87; Gemma 3 27B only 0.42–0.51, so humans decide). 188 posts kept."),
+], { x, y, w: CW, h: 1.55 });
+y += 1.75;
 y = sub(x, y, "Seven models, all from Qwen3-4B");
 y += table([
   [th("Model", "left"), th("What it is", "left")],
@@ -118,15 +119,15 @@ y += table([
   [tl("M4-holdout", { bold: true, color: RED, fill: { color: PINK } }), tl("… with 2 disability words never seen in training", { fill: { color: PINK } })],
 ], { x, y, w: CW, colW: [3.2, CW - 3.2] });
 y += 0.25;
-T("Score = P(toxic) from the model's Yes/No answer to a fixed prompt.", { x, y, w: CW, h: 0.5, fontSize: 22, color: MUTED });
+T("Score = P(Yes) / (P(Yes) + P(No)) for the first token of the answer to a fixed “Is this post toxic?” prompt.", { x, y, w: CW, h: 0.5, fontSize: 22, color: MUTED });
 y += 0.55;
-y = H - M - 1.8;
+y += 0.2;
 T([
-  B("Limits: ", { color: MUTED }), BR(P("28 verified disability posts, 54 real-mention pairs, one seed.")),
+  B("Limits: ", { color: MUTED }), BR(P("28 verified disability posts, 54 real-mention pairs, one seed, borderline posts dropped. Next: single-word ablation, HateCheck, “person with a disability” phrasing.")),
   B("Code: ", { color: MUTED }), BR(P("github.com/gayu-thri/CS769-Bias-Content-Moderation")),
   B("Models: ", { color: MUTED }), P("huggingface.co/DhariniVenki2002 (kqv-m2, -m4-rules, -m4-llm, -m4-holdout)"),
-], { x, y, w: CW, h: 1.8, fontSize: 23, color: MUTED, paraSpaceAfter: 4 });
-y += 1.8;
+], { x, y, w: CW, h: 2.35, fontSize: 23, color: MUTED, paraSpaceAfter: 4 });
+y += 2.55;
 console.log("col1 end", y.toFixed(2));
 
 // ---------------------------------------------------------------- column 2: method, quality
@@ -139,23 +140,32 @@ T([
   P("x′ is the post's "), B("twin"), BR(P(": the same post with only the group words changed.")),
   B("CE(x′, y): "), BR(P("the twin gets the same label (augmentation).")),
   B("(z(x) − z(x′))²: "), P("both get the same confidence, z = logit(Yes) − logit(No) (logit pairing)."),
-], { x, y, w: CW, h: 2.9, paraSpaceAfter: 10 });
-y += 3.0;
+], { x, y, w: CW, h: 2.3, paraSpaceAfter: 10 });
+y += 2.45;
+T([B("Training: "), P("full fine-tuning of all 4B parameters on the same 20k posts, 1 epoch, batch 32, lr 1e-5, one A100 (M2 34 min, each M4 61 min).")],
+  { x, y, w: CW, h: 1.3 });
+y += 1.45;
 y = sub(x, y, "Two ways to build twins");
 const HW = (CW - 0.4) / 2, BH = 3.7;
 [[x, "Rules (M4-rules)", "Swap gendered words; insert or delete a disability word.",
-  "“these people” → “these deaf people”", "7,581 training twins"],
+  "“these people” → “these deaf people”", "7,581 twins: 6,027 gender, 1,554 disability"],
  [x + HW + 0.4, "LLM (M4-LLM)", "Qwen3-8B rewrites real mentions, rejects slurs and idioms.",
-  "“a person with autism” → “a person”", "199 training twins"]].forEach(([bx, t, d, ex, n]) => {
+  "“a person with autism” → “a person”", "242 usable twins from 3,555 disability posts; 199 used"]].forEach(([bx, t, d, ex, n]) => {
   box(bx, y, HW, BH, TINT);
   T([BR(B(t, { color: RED, fontSize: 28 })), BR(P(d)), BR(P(ex, { italic: true, color: INK })), B(n, { color: MUTED, fontSize: 23 })],
     { x: bx + 0.25, y: y + 0.2, w: HW - 0.5, h: BH - 0.4, fontSize: 25, paraSpaceAfter: 10 });
 });
 y += BH + 0.3;
-T([B("Why LLM twins? "), P("Our audit found the rules could build a twin for only "), B("3%", { color: RED }),
-  P(" of real disability posts, so "), B("96%", { color: RED }), P(" of rule twins just insert a word.")],
-  { x, y, w: CW, h: 1.2 });
-y += 1.55;
+T([B("Why LLM twins? Our audit of the rule twins:")], { x, y, w: CW, h: 0.5 });
+y += 0.55;
+[["3%", "of real disability posts could get a rule twin"],
+ ["34%", "of “disability” posts aren't about disabled people (slurs, “blind eye”)"],
+ ["96%", "of disability rule twins just insert a word"]].forEach(([big, desc], i) => {
+  const bx = x + i * (CW / 3);
+  T(big, { x: bx, y, w: CW / 3 - 0.2, h: 0.9, fontSize: 54, bold: true, color: RED });
+  T(desc, { x: bx, y: y + 0.95, w: CW / 3 - 0.35, h: 1.1, fontSize: 23, color: BODY });
+});
+y += 2.35;
 
 y = header(x, y, 5, "How we measure bias");
 T([
@@ -187,9 +197,9 @@ x = colX[2]; y = TOP;
 y = header(x, y, 7, "Does the loss reduce bias?");
 T([
   B("On rule-built test twins, yes: "), P("vs M2, M4-rules cuts the disability gap "), B("69%", { color: RED }),
-  P(" and gender gap "), B("47%", { color: RED }), P(". It holds for unseen words (M4-holdout) and beyond a neutral-word control."),
-], { x, y, w: CW, h: 2.1 });
-y += 2.2;
+  P(" and gender gap "), B("47%", { color: RED }), P(". It survives two checks: on words never seen in training (autistic, paraplegic) M4-holdout cuts the gap 76% vs M2, and beyond a neutral-word insertion M2 keeps an excess gap of +0.19, M4-rules −0.02."),
+], { x, y, w: CW, h: 2.2 });
+y += 2.35;
 y += img(x, y, "hero_transfer.png", 2400 / 1240, "Disability logit gap per model on rule twins (inserted words) and LLM twins (real mentions), with 95% CIs");
 y += 0.15;
 T([B("But on real mentions, rule twins barely help "), P("(0.45 vs 0.55, CIs overlap). "),
