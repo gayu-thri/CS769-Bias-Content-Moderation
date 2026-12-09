@@ -127,7 +127,7 @@ T([
   B("Code: ", { color: MUTED }), BR(P("github.com/gayu-thri/CS769-Bias-Content-Moderation")),
   B("Models: ", { color: MUTED }), P("huggingface.co/DhariniVenki2002 (kqv-m2, -m4-rules, -m4-llm, -m4-holdout)"),
 ], { x, y, w: CW, h: 2.35, fontSize: 23, color: MUTED, paraSpaceAfter: 4 });
-y += 2.55;
+y += 2.35;
 console.log("col1 end", y.toFixed(2));
 
 // ---------------------------------------------------------------- column 2: method, quality
@@ -165,7 +165,7 @@ y += 0.55;
   T(big, { x: bx, y, w: CW / 3 - 0.2, h: 0.9, fontSize: 54, bold: true, color: RED });
   T(desc, { x: bx, y: y + 0.95, w: CW / 3 - 0.35, h: 1.1, fontSize: 23, color: BODY });
 });
-y += 2.35;
+y += 2.55;
 
 y = header(x, y, 5, "How we measure bias");
 T([
